@@ -1,0 +1,81 @@
+services:
+  postgres:
+    image: postgres:13
+    container_name: detreplay-postgres
+    environment:
+      POSTGRES_DB: detreplay
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+
+  replay-control-plane:
+    build:
+      context: .
+      dockerfile: replay-control-plane/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/detreplay
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      - postgres
+    ports:
+      - "8083:8083"
+
+  gateway-service:
+    build:
+      context: .
+      dockerfile: gateway-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/detreplay
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      ORDER_SERVICE_HOST: order-service
+      ORDER_SERVICE_GRPC_PORT: 9091
+    depends_on:
+      - replay-control-plane
+      - order-service
+    ports:
+      - "8080:8080"
+
+  order-service:
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/detreplay
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      INVENTORY_SERVICE_HOST: inventory-service
+      INVENTORY_SERVICE_GRPC_PORT: 9092
+    depends_on:
+      - postgres
+      - inventory-service
+    ports:
+      - "8081:8081"
+      - "9091:9091"
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: inventory-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/detreplay
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      - postgres
+    ports:
+      - "8082:8082"
+      - "9092:9092"
+
+  debug-ui:
+    build:
+      context: ./debug-ui
+      dockerfile: Dockerfile
+    depends_on:
+      - replay-control-plane
+    environment:
+      VITE_API_BASE_URL: http://replay-control-plane:8083
+    ports:
+      - "4173:4173"

@@ -1,0 +1,10 @@
+debug\gateway\GatewayServiceApplication.class
+debug\gateway\web\DemoController.class
+debug\gateway\grpc\RecordingClientInterceptor$2$1.class
+debug\gateway\grpc\RecordingServerInterceptor$1.class
+debug\gateway\grpc\RecordingServerInterceptor.class
+debug\gateway\config\ReplayModeConfig.class
+debug\gateway\grpc\RecordingClientInterceptor$1.class
+debug\gateway\grpc\RecordingClientInterceptor.class
+debug\gateway\config\GrpcClientConfig.class
+debug\gateway\grpc\RecordingClientInterceptor$2.class

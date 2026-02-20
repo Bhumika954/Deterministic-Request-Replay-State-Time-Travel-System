@@ -1,0 +1,38 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 🔥 REQUIRED FOR EXECUTABLE JARS -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.2</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>deterministic-request-replay-platform</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>Deterministic Request Replay &amp; State Time-Travel Platform</name>
+
+    <properties>
+        <java.version>17</java.version>
+        <protobuf.version>3.25.3</protobuf.version>
+        <grpc.version>1.65.0</grpc.version>
+    </properties>
+
+    <modules>
+        <module>debug-platform-proto</module>
+        <module>debug-runtime</module>
+        <module>gateway-service</module>
+        <module>order-service</module>
+        <module>inventory-service</module>
+        <module>replay-control-plane</module>
+    </modules>
+
+</project>

@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package debug.platform.v1;
+
+option java_multiple_files = true;
+option java_package = "debug.platform.v1";
+option java_outer_classname = "DebugPlatformV1";
+
+// Core event record representing a single occurrence in the system.
+message EventRecord {
+  string trace_id = 1;
+  string event_id = 2;
+  string parent_event_id = 3;
+  string span_id = 4;
+  string service_name = 5;
+  string event_type = 6;
+  int64 logical_timestamp = 7;
+  int64 scheduler_slot = 8;
+  string thread_id = 9;
+  bytes payload_checksum = 10;
+  map<string, string> tags = 11;
+}
+
+// Captured RPC payloads for deterministic replay of inter-service calls.
+message RPCPayload {
+  string trace_id = 1;
+  string call_id = 2;
+  string method = 3;
+  bytes request_payload = 4;
+  bytes response_payload = 5;
+  bool is_error = 6;
+}
+
+// Metadata describing a state snapshot taken at a particular logical time.
+message SnapshotMetadata {
+  string snapshot_id = 1;
+  string trace_id = 2;
+  string service_name = 3;
+  int64 logical_timestamp = 4;
+  string last_event_id = 5;
+  bool incremental = 6;
+}
+
+// Replay control-plane contracts.
+
+enum ReplayMode {
+  REPLAY_MODE_UNSPECIFIED = 0;
+  REPLAY_MODE_SINGLE_STEP = 1;
+  REPLAY_MODE_CONTINUOUS = 2;
+}
+
+message StartReplayRequest {
+  string trace_id = 1;
+  ReplayMode mode = 2;
+  // Optional: start from a specific event_id (empty = from beginning).
+  string start_event_id = 3;
+}
+
+message StartReplayResponse {
+  string session_id = 1;
+  string status = 2;
+  string message = 3;
+  // Optional: initial snapshot chosen for this replay session.
+  SnapshotMetadata initial_snapshot = 4;
+}
+
+message RestoreRequest {
+  string session_id = 1;
+  string event_id = 2;
+}
+
+message RestoreResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message StepRequest {
+  string session_id = 1;
+  // Number of logical slots to advance; 1 by default.
+  int64 steps = 2;
+}
+
+message StepResponse {
+  bool success = 1;
+  int64 last_executed_slot = 2;
+  string last_event_id = 3;
+  string message = 4;
+}
+
+message ContinueRequest {
+  string session_id = 1;
+  // If > 0, continue until this logical slot (inclusive); otherwise run until completion.
+  int64 until_slot = 2;
+}
+
+message ContinueResponse {
+  bool success = 1;
+  int64 last_executed_slot = 2;
+  string last_event_id = 3;
+  string message = 4;
+}
+
+message ListEventsRequest {
+  string trace_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListEventsResponse {
+  repeated EventRecord events = 1;
+  string next_page_token = 2;
+}
+
+service ReplayControl {
+  rpc StartReplay(StartReplayRequest) returns (StartReplayResponse);
+  rpc RestoreToEvent(RestoreRequest) returns (RestoreResponse);
+  rpc Step(StepRequest) returns (StepResponse);
+  rpc Continue(ContinueRequest) returns (ContinueResponse);
+  rpc ListEvents(ListEventsRequest) returns (ListEventsResponse);
+}
+

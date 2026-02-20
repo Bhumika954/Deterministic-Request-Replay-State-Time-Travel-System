@@ -1,0 +1,10 @@
+debug\inventory\InventoryServiceApplication.class
+debug\inventory\grpc\RecordingServerInterceptor.class
+debug\inventory\grpc\RecordingClientInterceptor$2.class
+debug\inventory\config\ReplayModeConfig.class
+debug\inventory\grpc\RecordingClientInterceptor$2$1.class
+debug\inventory\grpc\RecordingClientInterceptor.class
+debug\inventory\service\InventoryReplayService.class
+debug\inventory\grpc\RecordingServerInterceptor$1.class
+debug\inventory\grpc\RecordingClientInterceptor$1.class
+debug\inventory\config\GrpcConfig.class
